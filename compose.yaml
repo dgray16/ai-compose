@@ -1,0 +1,21 @@
+# ollama run gemma3n:eb2
+# docker run -d -p 3000:8080 -v ollama:/root/.ollama -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:ollama
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:ollama
+    ports:
+      - "3005:8080"
+      - "11434:11434"
+    volumes:
+      - open-webui:/app/backend/data
+      - ollama:/root/.ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  open-webui:
+#    external: true
+  ollama:
+#    external: true
+
