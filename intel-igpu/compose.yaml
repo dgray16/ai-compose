@@ -1,0 +1,54 @@
+# TODO test this configuration
+
+services:
+  ollama:
+    image: custom-ipex-ollama:1
+    container_name: ipex-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/models
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - DEVICE=igpu
+      - OLLAMA_NUM_GPU=999
+      - NO_PROXY=localhost,127.0.0.1
+      - PATH="/llm/ollama:$PATH"
+      - ZES_ENABLE_SYSMAN=1
+      - SYSCL_CACHE_PERSISTENT=1
+      - SYSCL_PI_LEVEL_ZERO_USE_IMMEDIATE_COMMANDLIST=1
+      - SYSCL_DEVICE_FILTER="level_zero:gpu"
+      - OPENAPI_DEVICE_SELECTOR="level_zero:0"
+      - OLLAMA_KEEP_ALIVE=12h
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_NUM_PARALLEL=1
+      - OLLAMA_MODELS=/models
+      - OLLAMA_NUM_CTX=8192
+      - OLLAMA_INTEL_GPU=true
+      - SHM_SIZE=16G
+      - IPEX_LLM_XPU=1
+      - IPEX_LLM_DEVICE=GPU
+      - IPEX_LLM_QUANTIZATION=INT4
+      - IPEX_LLM_GPU_MEMORY_FRACTION=0.85
+      - KMP_BLOCKTIME=1
+    command: bash -c "llm/ollama/ollama serve"
+  webui:
+    image: ghcr.io/open-webui/open-webui:v0.6.41
+    container_name: webui
+    ports:
+      - "3005:8080"
+    volumes:
+      - webui:/app/backend/data
+    environment:
+      - OLLAMA_API_BASE=http://ollama:11434
+    depends_on:
+      - ollama
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  webui:
+    name: webui
+  ollama-models:
+    name: ollama-models

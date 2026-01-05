@@ -1,0 +1,11 @@
+# TODO wait for Manjaro update (need to switch to 6.18 kernel)
+services:
+  npu-llm:
+    image: ghcr.io/fastflowlm/fastflowlm:v0.9.23
+    container_name: fastflow
+    devices:
+      - "/dev/accel/accel0:/dev/accel/accel0"
+    ports:
+      - "8080:8080"
+    environment:
+      - DEVICE=NPU
